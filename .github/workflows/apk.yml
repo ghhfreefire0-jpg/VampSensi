@@ -12,9 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - run: unzip -o VampSensi-Android.zip -d projeto
-      - run: gradle -p projeto assembleDebug
+      - name: Montar o APK
+        run: |
+          unzip -o VampSensi-Android.zip -d projeto
+          find projeto -type f
+          ARQ=$(find projeto -name settings.gradle | head -n 1)
+          test -n "$ARQ" || { echo "settings.gradle nao esta no zip"; exit 1; }
+          gradle -p "$(dirname "$ARQ")" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: VampSensi-apk
-          path: projeto/app/build/outputs/apk/debug/app-debug.apk
+          path: projeto/**/app-debug.apk
